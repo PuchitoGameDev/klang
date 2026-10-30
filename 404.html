@@ -28,11 +28,7 @@
     <meta name="theme-color" content="#0E0E10" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="KLANG" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="icon-192.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="KLANG" />
     <meta property="og:title" content="KLANG · Reproductor musical social" />
@@ -42,22 +38,40 @@
     <meta name="twitter:description" content="KLANG es un reproductor musical social: importa tu música, crea Bandes privadas y lanza sesiones Funke con la cola compartida." />
     <link rel="preconnect" href="https://brsmklxvdoudcwvjkxxj.supabase.co" crossorigin />
     <link rel="dns-prefetch" href="https://brsmklxvdoudcwvjkxxj.supabase.co" />
+    <link rel="preconnect" href="https://prod-1.storage.jamendo.com" crossorigin />
+    <link rel="dns-prefetch" href="https://prod-1.storage.jamendo.com" />
+    <link rel="preconnect" href="https://usercontent.jamendo.com" crossorigin />
+    <link rel="dns-prefetch" href="https://usercontent.jamendo.com" />
+    <link rel="preconnect" href="https://is1-ssl.mzstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://is1-ssl.mzstatic.com" />
     <meta property="og:url" content="https://PuchitoGameDev.github.io/klang/" />
     <meta property="og:image" content="https://PuchitoGameDev.github.io/klang/icon-512.png" />
     <meta name="twitter:image" content="https://PuchitoGameDev.github.io/klang/icon-512.png" />
     <link rel="preload" as="script" href="/klang/_expo/static/js/web/__expo-metro-runtime-37844bfe9405ed99797bdb43820a0459.js" />
-    <link rel="preload" as="script" href="/klang/_expo/static/js/web/__common-9f110d64417c737660ad471cd7aa3554.js" />
-    <link rel="preload" as="script" href="/klang/_expo/static/js/web/index-84c71100e27af526accc9f6c5f602cbb.js" />
-    <link rel="preload" as="script" href="/klang/_expo/static/js/web/Layout-84a6fc55517af4dc3c6cac8c5fd2a608.js" />
+    <link rel="preload" as="script" href="/klang/_expo/static/js/web/__common-8026b059a5245cda61a60503951abcff.js" />
+    <link rel="preload" as="script" href="/klang/_expo/static/js/web/index-9a09e99c85ccabc66dc0e995400c18d1.js" />
+    <link rel="preload" as="script" href="/klang/_expo/static/js/web/Layout-615c39388697a8ed08d7b912d47940f8.js" />
     <style id="klang-boot-style">
       html,
       body {
-        background: #0e0e10;
+        background: transparent;
+      }
+      /* La barra nativa se oculta: KLANG dibuja un indicador fino en el
+         borde derecho del escenario solo mientras se esta scrolleando. */
+      html,
+      body,
+      * {
+        scrollbar-width: none;
+      }
+      *::-webkit-scrollbar {
+        width: 0;
+        height: 0;
+        display: none;
       }
       @media (prefers-color-scheme: light) {
         html,
         body {
-          background: #f5f3ed;
+          background: transparent;
         }
       }
       #klang-boot {
@@ -72,7 +86,7 @@
         background: #0e0e10;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         pointer-events: none;
-        animation: kb-timeout 0.25s ease 15s forwards;
+        animation: kb-timeout 0.25s ease 8s forwards;
       }
       @keyframes kb-timeout {
         to {
@@ -89,8 +103,8 @@
         }
       }
       .kb-rail {
-        width: 220px;
-        flex: 0 0 220px;
+        width: 248px;
+        flex: 0 0 248px;
         display: flex;
         flex-direction: column;
         gap: 12px;
@@ -106,11 +120,13 @@
       }
       .kb-nav {
         height: 44px;
-        border-radius: 12px;
-        background: var(--kb-block);
+        border-radius: 4px;
+        background: transparent;
+        border-left: 2px solid transparent;
       }
       .kb-nav-active {
-        background: var(--kb-strong);
+        border-left-color: var(--kb-strong);
+        background: transparent;
       }
       .kb-main {
         flex: 1;
@@ -129,9 +145,10 @@
       }
       .kb-search {
         width: min(420px, 60%);
-        height: 38px;
-        border-radius: 9999px;
-        background: var(--kb-block);
+        height: 30px;
+        border-radius: 0;
+        border-bottom: 1px solid var(--kb-line);
+        background: transparent;
       }
       .kb-avatar {
         width: 32px;
@@ -141,11 +158,11 @@
         background: var(--kb-strong);
       }
       .kb-content {
-        padding: 34px 32px;
+        padding: 40px 48px;
       }
       .kb-title {
-        width: min(280px, 42vw);
-        height: 28px;
+        width: min(360px, 42vw);
+        height: 38px;
         border-radius: 8px;
         background: var(--kb-strong);
       }
@@ -164,14 +181,16 @@
       }
       .kb-card {
         height: 170px;
-        border-radius: 16px;
-        background: var(--kb-block);
+        border-radius: 4px;
+        border-top: 1px solid var(--kb-line);
+        background: transparent;
       }
       .kb-row {
         height: 56px;
         margin-top: 12px;
-        border-radius: 12px;
-        background: var(--kb-block);
+        border-radius: 0;
+        border-bottom: 1px solid var(--kb-line);
+        background: transparent;
       }
       @media (max-width: 900px) {
         .kb-rail {
@@ -231,6 +250,6 @@
         </div>
       </div>
     </div>
-  <script src="/klang/_expo/static/js/web/__expo-metro-runtime-37844bfe9405ed99797bdb43820a0459.js" defer></script><script src="/klang/_expo/static/js/web/__common-9f110d64417c737660ad471cd7aa3554.js" defer></script><script src="/klang/_expo/static/js/web/index-84c71100e27af526accc9f6c5f602cbb.js" defer></script>
+  <script src="/klang/_expo/static/js/web/__expo-metro-runtime-37844bfe9405ed99797bdb43820a0459.js" defer></script><script src="/klang/_expo/static/js/web/__common-8026b059a5245cda61a60503951abcff.js" defer></script><script src="/klang/_expo/static/js/web/index-9a09e99c85ccabc66dc0e995400c18d1.js" defer></script>
 </body>
 </html>

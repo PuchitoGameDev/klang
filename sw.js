@@ -23,10 +23,10 @@
  * de este archivo es lo que garantiza que el navegador instale el worker nuevo,
  * borre la cache anterior y la app recargue con los bundles de este deploy.
  */
-const VERSION = 'v9e370ecf9dcc';
+const VERSION = 'v25728d3ecdac';
 const CACHE = `klang-${VERSION}`;
 const SCOPE = self.registration ? self.registration.scope : self.location.href.replace(/sw\.js.*$/, '');
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'].concat(["/klang/_expo/static/js/web/__expo-metro-runtime-37844bfe9405ed99797bdb43820a0459.js","/klang/_expo/static/js/web/__common-8026b059a5245cda61a60503951abcff.js","/klang/_expo/static/js/web/index-9a09e99c85ccabc66dc0e995400c18d1.js","/klang/_expo/static/js/web/Layout-615c39388697a8ed08d7b912d47940f8.js"]);
 
 function scoped(path) {
   return new URL(path, SCOPE).href;
@@ -37,12 +37,18 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
 
-      // `cache: reload` evita guardar un index.html viejo que GitHub Pages
-      // pudiera tener en la cache HTTP en el momento del deploy.
+      // `cache: reload` solo hace falta en el HTML: GitHub Pages puede tener
+      // una versión vieja en su caché HTTP justo tras un deploy. Los bundles
+      // llevan hash en el nombre y son inmutables: forzar ida a la red los
+      // descargaba otra vez (~2,8 MB) en la primera visita.
       await Promise.all(
         SHELL.map(async (path) => {
           try {
-            const response = await fetch(scoped(path), { cache: 'reload' });
+            const hashed = isHashedAsset(new URL(path, SCOPE).pathname);
+            const response = await fetch(
+              scoped(path),
+              hashed ? undefined : { cache: 'reload' }
+            );
 
             if (response.ok) {
               await cache.put(scoped(path), response);
