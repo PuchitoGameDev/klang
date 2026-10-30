@@ -10,8 +10,9 @@
  * deben pasar por aqui (ni cachearse).
  *
  * Estrategia:
- *  - Navegacion: red primero, sin cache HTTP; si no hay red se usa el shell
- *    cacheado. Asi un deploy nuevo nunca arranca con un index.html viejo.
+ *  - Navegacion: stale-while-revalidate (shell cacheado al instante, copia de
+ *    red en segundo plano). Cada deploy sube VERSION y el activate precarga
+ *    el shell nuevo borrando la caché anterior, asi que no se mezcla.
  *  - `_expo/` y `assets/` (nombre con hash): cache primero.
  *  - Resto del mismo origen: red, con copia en cache cuando responde OK.
  */
@@ -23,10 +24,10 @@
  * de este archivo es lo que garantiza que el navegador instale el worker nuevo,
  * borre la cache anterior y la app recargue con los bundles de este deploy.
  */
-const VERSION = 'v9e370ecf9dcc';
+const VERSION = 'v39d2e0426cd4';
 const CACHE = `klang-${VERSION}`;
 const SCOPE = self.registration ? self.registration.scope : self.location.href.replace(/sw\.js.*$/, '');
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'].concat(["/klang/_expo/static/js/web/__expo-metro-runtime-37844bfe9405ed99797bdb43820a0459.js","/klang/_expo/static/js/web/__common-fa148d9c4c1cf86e465f4a801447815f.js","/klang/_expo/static/js/web/index-e19e06a784c356724b2872c5b40b1b04.js","/klang/_expo/static/js/web/Layout-d30c71fd07cb5a6e0805f1fa0dc49c1a.js"]);
 
 function scoped(path) {
   return new URL(path, SCOPE).href;
@@ -37,12 +38,18 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
 
-      // `cache: reload` evita guardar un index.html viejo que GitHub Pages
-      // pudiera tener en la cache HTTP en el momento del deploy.
+      // `cache: reload` solo hace falta en el HTML: GitHub Pages puede tener
+      // una versión vieja en su caché HTTP justo tras un deploy. Los bundles
+      // llevan hash en el nombre y son inmutables: forzar ida a la red los
+      // descargaba otra vez (~2,8 MB) en la primera visita.
       await Promise.all(
         SHELL.map(async (path) => {
           try {
-            const response = await fetch(scoped(path), { cache: 'reload' });
+            const hashed = isHashedAsset(new URL(path, SCOPE).pathname);
+            const response = await fetch(
+              scoped(path),
+              hashed ? undefined : { cache: 'reload' }
+            );
 
             if (response.ok) {
               await cache.put(scoped(path), response);
@@ -125,11 +132,19 @@ self.addEventListener('fetch', (event) => {
           })
           .catch(() => null);
 
-        // Red primero: el HTML nuevo es lo que enlaza los chunks nuevos. El
-        // cache solo evita dejar la app sin abrir cuando no hay conexion.
+        // Stale-while-revalidate: el shell cacheado abre al instante (sin
+        // flash blanco) y la copia de red queda para la visita siguiente.
+        // Cada deploy sube VERSION (los pipelines lo hacen solos), así que el
+        // activate borra la caché anterior entera antes de precargar el shell
+        // nuevo: nunca se sirve un index viejo con chunks nuevos ni al revés.
+        if (cached) {
+          event.waitUntil(network);
+          return cached;
+        }
+
         const response = await network;
 
-        return response ?? cached ?? Response.error();
+        return response ?? Response.error();
       })()
     );
     return;
